@@ -1,15 +1,16 @@
 [project]
 name = "pflmake"
 version = "0.1.0"
-description = "Add your description here"
+description = "Build a portfolio (DOCX + PDF) from a Word template and a folder of images."
 readme = "README.md"
 authors = [
-    { name = "NicoCodesCode", email = "nicolasrmz08@gmail.com" }
+    { name = "NicoCodesCode" }
 ]
 requires-python = ">=3.14"
 dependencies = [
     "docxtpl>=0.20.2",
     "pillow>=13.0.0",
+    "pywin32>=312 ; sys_platform == 'win32'",
     "pyyaml>=6.0.4",
 ]
 
