@@ -1,6 +1,7 @@
 from docxtpl import DocxTemplate, InlineImage
 from docx.shared import Mm
 from io import BytesIO
+import os
 from pathlib import Path
 from PIL import Image, ImageOps
 import re
@@ -73,6 +74,12 @@ def build_works(tpl: DocxTemplate, works: list[tuple[str, list[Path]]]) -> list[
     return [{"title": title, "images": prepare_inline_images(tpl, paths)} for title, paths in works]
 
 
+def read_paragraphs(path: Path) -> list[str]:
+    content = path.read_text(encoding="utf-8")
+    paragraphs = re.split(r"\n\s*\n", content)
+    return [" ".join(p.split()) for p in paragraphs if p.strip()]
+
+
 def render_document(tpl: DocxTemplate, context: dict[str, Any], doc_name: str) -> None:
     tpl.render(context)
     tpl.save(doc_name)
@@ -88,11 +95,7 @@ context = {
     "materia": "Cálculo Diferencial",
     "catedrático": "Dr. Manuel A. Zúñiga Castillo",
     "fecha": "23 de noviembre del 2026",
-    "intro": [
-        "El cálculo diferencial es la rama de las matemáticas enfocada en el estudio del cambio continuo.",
-        "Esta asignatura constituye una base analítica indispensable.",
-        "El presente portafolio de evidencias recopila el trabajo realizado a lo largo del semestre.",
-    ],
+    "intro": read_paragraphs(Path(".\\intro.txt")),
     "conclusion": [
         "El desarrollo de este portafolio me permitió consolidar de manera ordenada los conceptos fundamentales del cálculo.",
         "El dominio de estas herramientas resulta directamente relevante para mi formación en esta carrera.",
