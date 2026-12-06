@@ -1,13 +1,15 @@
 from docxtpl import DocxTemplate, InlineImage
 from docx.shared import Mm
+from io import BytesIO
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageOps
 import re
 from typing import Any
 
 MAX_WIDTH = 140
 MAX_HEIGHT = 170
 IMAGE_EXTS = (".jpg", ".jpeg", ".png")
+EXIF_ORIENTATION_TAG = 0x0112
 
 
 def list_sorted_directory(directory: Path) -> list[Path]:
@@ -32,9 +34,21 @@ def prepare_inline_images(tpl: DocxTemplate, files: list[Path]) -> list[InlineIm
 
     for p in files:
         with Image.open(p) as img:
-            w, h = img.size
-            scale = min(MAX_WIDTH / w, MAX_HEIGHT / h)
-            images.append(InlineImage(tpl, str(p), Mm(w * scale), Mm(h * scale)))
+            if img.getexif().get(EXIF_ORIENTATION_TAG, 1) == 1:
+                w, h = img.size
+                source = str(p)
+            else:
+                print(p.name, img.getexif().get(0x0112, 1))
+                fmt = img.format
+                upright = ImageOps.exif_transpose(img)
+                w, h = upright.size
+                source = BytesIO()
+                upright.save(source, format=fmt, quality=95)
+                upright.close()
+                source.seek(0)
+
+        scale = min(MAX_WIDTH / w, MAX_HEIGHT / h)
+        images.append(InlineImage(tpl, source, Mm(w * scale), Mm(h * scale)))
 
     return images
 
