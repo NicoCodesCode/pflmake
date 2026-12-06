@@ -38,7 +38,6 @@ def prepare_inline_images(tpl: DocxTemplate, files: list[Path]) -> list[InlineIm
                 w, h = img.size
                 source = str(p)
             else:
-                print(p.name, img.getexif().get(0x0112, 1))
                 fmt = img.format
                 upright = ImageOps.exif_transpose(img)
                 w, h = upright.size
