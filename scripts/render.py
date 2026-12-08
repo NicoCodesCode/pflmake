@@ -112,10 +112,9 @@ def render_document(tpl: DocxTemplate, context: dict[str, Any], output: Path) ->
 doc = DocxTemplate("template.docx")
 class_dir = Path("C:/Users/nico/Documents/test")
 
-# TODO remove unnecessary Path() wrapper
-intro = load_paragraphs(Path(class_dir / "intro.txt"), required=True)
-conclusion = load_paragraphs(Path(class_dir / "conclusion.txt"), required=True)
-references = load_paragraphs(Path(class_dir / ("references.txt")), required=False)
+intro = load_paragraphs(class_dir / "intro.txt", required=True)
+conclusion = load_paragraphs(class_dir / "conclusion.txt", required=True)
+references = load_paragraphs(class_dir / "references.txt", required=False)
 
 works = scan_works(class_dir / "images")
 built_works = build_works(doc, works)
