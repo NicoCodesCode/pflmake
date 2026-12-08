@@ -1,0 +1,14 @@
+from docxtpl import DocxTemplate
+from pathlib import Path
+from typing import Any
+
+
+def prepare_output_path(directory: Path, file_name: str) -> Path:
+    output_dir = directory / "output"
+    output_dir.mkdir(exist_ok=True)
+    return output_dir / file_name
+
+
+def render_document(tpl: DocxTemplate, context: dict[str, Any], output: Path) -> None:
+    tpl.render(context)
+    tpl.save(output)
