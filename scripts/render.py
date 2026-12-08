@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from PIL import Image, ImageOps
 import re
+import sys
 from typing import Any
 
 MAX_WIDTH = 140
@@ -71,7 +72,10 @@ def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
 
 
 def build_works(tpl: DocxTemplate, works: list[tuple[str, list[Path]]]) -> list[dict]:
-    return [{"title": title, "images": prepare_inline_images(tpl, paths)} for title, paths in works]
+    return [
+        {"title": title, "images": prepare_inline_images(tpl, paths)}
+        for title, paths in works
+    ]
 
 
 def read_paragraphs(path: Path) -> list[str]:
@@ -80,31 +84,42 @@ def read_paragraphs(path: Path) -> list[str]:
     return [" ".join(p.split()) for p in paragraphs if p.strip()]
 
 
+def load_paragraphs(file: Path, required: bool) -> list[str]:
+    if not file.is_file():
+        if required:
+            sys.exit(f"Could not find file '{file}'")
+        return []
+    
+    paragraphs = read_paragraphs(file)
+
+    if required and not paragraphs:
+        print(f"File '{file}' is empty")
+
+    return paragraphs
+
+
 def render_document(tpl: DocxTemplate, context: dict[str, Any], doc_name: str) -> None:
     tpl.render(context)
     tpl.save(doc_name)
 
 
 doc = DocxTemplate("template.docx")
-images_dir = Path("C:\\Users\\nico\\Pictures\\test\\")
+class_dir = Path("C:/Users/nico/Documents/test")
 
-works = scan_works(images_dir)
+intro = load_paragraphs(Path(class_dir / "intro.txt"), required=True)
+conclusion = load_paragraphs(Path(class_dir / "conclusion.txt"), required=True)
+references = load_paragraphs(Path(class_dir / ("references.txt")), required=False)
+
+works = scan_works(class_dir / "images")
 built_works = build_works(doc, works)
 
 context = {
     "materia": "Cálculo Diferencial",
     "catedrático": "Dr. Manuel A. Zúñiga Castillo",
     "fecha": "23 de noviembre del 2026",
-    "intro": read_paragraphs(Path(".\\intro.txt")),
-    "conclusion": [
-        "El desarrollo de este portafolio me permitió consolidar de manera ordenada los conceptos fundamentales del cálculo.",
-        "El dominio de estas herramientas resulta directamente relevante para mi formación en esta carrera.",
-        "La constancia en la resolución de ejercicios a lo largo del curso me ayudó a desarrollar mayor agilidad mental.",
-    ],
-    "references": [
-        "colaboradores de Wikipedia. (2026, 23 febrero). Cálculo diferencial. Wikipedia, la Enciclopedia Libre. https://es.wikipedia.org/wiki/C%C3%A1lculo_diferencial",
-        "Madrigal, A. M. G. (s. f.). Cálculo diferencial, ¿por qué y para qué? https://repositorio-uapa.cuaed.unam.mx/repositorio/moodle/pluginfile.php/2763/mod_resource/content/1/UAPA-Calculo-Diferencial/index.html",
-    ],
+    "intro": intro,
+    "conclusion": conclusion,
+    "references": references,
     "works": built_works,
 }
 
