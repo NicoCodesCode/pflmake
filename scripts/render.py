@@ -62,7 +62,7 @@ def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
         if c.is_dir():
             images = get_image_paths(c)
             if not images:
-                print(f"'{c}' directory did not contain any images and was skipped")
+                print(f"Warning: '{c}' directory did not contain any images and was skipped")
             else:
                 works.append((make_title(c.name), images))
         elif is_image_file(c):
@@ -87,13 +87,13 @@ def read_paragraphs(path: Path) -> list[str]:
 def load_paragraphs(file: Path, required: bool) -> list[str]:
     if not file.is_file():
         if required:
-            sys.exit(f"Could not find file '{file}'")
+            sys.exit(f"Error: Could not find file '{file}'")
         return []
     
     paragraphs = read_paragraphs(file)
 
     if required and not paragraphs:
-        print(f"File '{file}' is empty")
+        print(f"Warning: File '{file}' is empty")
 
     return paragraphs
 
