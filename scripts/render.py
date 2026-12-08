@@ -98,14 +98,21 @@ def load_paragraphs(file: Path, required: bool) -> list[str]:
     return paragraphs
 
 
-def render_document(tpl: DocxTemplate, context: dict[str, Any], doc_name: str) -> None:
+def prepare_output_path(directory: Path, file_name: str) -> Path:
+    output_dir = directory / "output"
+    output_dir.mkdir(exist_ok=True)
+    return output_dir / file_name
+
+
+def render_document(tpl: DocxTemplate, context: dict[str, Any], output: Path) -> None:
     tpl.render(context)
-    tpl.save(doc_name)
+    tpl.save(output)
 
 
 doc = DocxTemplate("template.docx")
 class_dir = Path("C:/Users/nico/Documents/test")
 
+# TODO remove unnecessary Path() wrapper
 intro = load_paragraphs(Path(class_dir / "intro.txt"), required=True)
 conclusion = load_paragraphs(Path(class_dir / "conclusion.txt"), required=True)
 references = load_paragraphs(Path(class_dir / ("references.txt")), required=False)
@@ -123,4 +130,6 @@ context = {
     "works": built_works,
 }
 
-render_document(doc, context, "test.docx")
+file_name = re.sub(r"[-\s]+", "_", class_dir.name) + "_portfolio.docx"
+
+render_document(doc, context, prepare_output_path(class_dir, file_name))
