@@ -21,7 +21,9 @@ def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
     if inside_class_dir.is_file():
         return inside_class_dir
 
-    default = user_config_path("pflmake", appauthor=False, roaming=True) / "template.docx"
+    default = (
+        user_config_path("pflmake", appauthor=False, roaming=True) / "template.docx"
+    )
     if default.is_file():
         return default
 
@@ -31,6 +33,17 @@ def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
         f"  - {default}\n"
         f"Pass a .docx path with --template."
     )
+
+
+def ask_template_variables(variables: list[str]) -> dict[str, str]:
+    answers = {}
+    for v in variables:
+        while True:
+            value = input(f"Enter the value for '{v}': ").strip()
+            if value:
+                answers[v] = value
+                break
+    return answers
 
 
 def main() -> None:
@@ -58,19 +71,25 @@ def main() -> None:
     conclusion = load_paragraphs(class_dir / "conclusion.txt", required=True)
     references = load_paragraphs(class_dir / "references.txt", required=False)
 
-    works = scan_works(class_dir / "images")
-    built_works = build_works(template, works)
-
-    context = {
-        "materia": "Cálculo Diferencial",
-        "catedrático": "Dr. Manuel A. Zúñiga Castillo",
-        "fecha": "23 de noviembre del 2026",
+    reserved_context = {
         "intro": intro,
         "conclusion": conclusion,
         "references": references,
-        "works": built_works,
+        "works": [],
     }
+
+    user_context = ask_template_variables(
+        sorted(template.get_undeclared_template_variables(context=reserved_context))
+    )
+
+    context = user_context | reserved_context
+
+    works = scan_works(class_dir / "images")
+    context["works"] = build_works(template, works)
 
     file_name = re.sub(r"[-\s]+", "_", class_dir.name) + "_portfolio.docx"
 
-    render_document(template, context, prepare_output_path(class_dir, file_name))
+    output_path = prepare_output_path(class_dir, file_name)
+    render_document(template, context, output_path)
+
+    print(f"Document successfully saved at path '{output_path}'")
