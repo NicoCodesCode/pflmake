@@ -6,16 +6,12 @@ Made for university coursework portfolios, but nothing in it is specific to
 universities: your layout, logos and fixed text live in your own template,
 and any placeholder you add to it becomes a question the tool asks.
 
-> **Status:** work in progress. Windows only for now.
-
 ## How it works
 
 1. You keep a Word template with `{{ placeholders }}` for the parts that change.
 2. The tool reads a class folder: images, intro and conclusion text files, and
    a saved config.
-3. [docxtpl](https://docxtpl.readthedocs.io/) fills the template.
-4. Microsoft Word (via COM) updates the table of contents and saves the DOCX
-   and PDF, so page numbers are correct.
+3. [docxtpl](https://docxtpl.readthedocs.io/) fills the template and saves it as a DOCX inside the output folder.
 
 ## Install
 
@@ -57,14 +53,15 @@ physics 2/
 ## Template placeholders
 
 Any `{{ name }}` you put in the template becomes a question (answers are saved
-in the class folder's `config.yaml`). Three names are reserved:
+in the class folder's `config.yaml`). Four names are reserved:
 
 - `works`: loop over the images, with `{{ w.title }}` and `{{ w.image }}`
 - `intro`, `conclusion`: loop over the paragraphs of `intro.txt` / `conclusion.txt`
+- `references`: same as intro and conclusion, but optional
 
 ## Tips for writing the template
 
 - Type each placeholder in one go. Word can split text into several runs,
   which makes docxtpl miss the placeholder. If one is not replaced, retype it
   or paste it as plain text.
-- Keep the table of contents as a normal Word TOC field.
+- Keep the table of contents as a normal Word TOC field. You will need to manually update it after the tool saves it.
