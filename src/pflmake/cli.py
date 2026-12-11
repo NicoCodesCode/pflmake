@@ -1,38 +1,12 @@
 import argparse
 from docxtpl import DocxTemplate
 from pathlib import Path
+from pflmake.fs import resolve_template_path
 from pflmake.render import render_document, prepare_output_path
 from pflmake.text import load_paragraphs
 from pflmake.works import scan_works, build_works
-from platformdirs import user_config_path
 import re
 import sys
-
-
-def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
-    if explicit is not None:
-        if not explicit.is_file():
-            sys.exit(f"Error: Template file not found at '{explicit}'.")
-        if explicit.suffix.lower() != ".docx":
-            sys.exit(f"Error: '{explicit}' must be a .docx file.")
-        return explicit
-
-    inside_class_dir = class_dir / "template.docx"
-    if inside_class_dir.is_file():
-        return inside_class_dir
-
-    default = (
-        user_config_path("pflmake", appauthor=False, roaming=True) / "template.docx"
-    )
-    if default.is_file():
-        return default
-
-    sys.exit(
-        f"Error: No template found. Checked:\n"
-        f"  - {inside_class_dir}\n"
-        f"  - {default}\n"
-        f"Pass a .docx path with --template."
-    )
 
 
 def ask_template_variables(variables: list[str]) -> dict[str, str]:
