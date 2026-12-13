@@ -1,5 +1,6 @@
 from docxtpl import DocxTemplate
 from pathlib import Path
+import re
 from typing import Any
 
 
@@ -12,3 +13,8 @@ def prepare_output_path(directory: Path, file_name: str) -> Path:
 def render_document(tpl: DocxTemplate, context: dict[str, Any], output: Path) -> None:
     tpl.render(context)
     tpl.save(output)
+
+
+def portfolio_output_path(class_dir: Path) -> Path:
+    name = re.sub(r"[-\s]+", "_", class_dir.name) + "_portfolio.docx"
+    return prepare_output_path(class_dir, name)

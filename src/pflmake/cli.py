@@ -1,69 +1,52 @@
 import argparse
-from docxtpl import DocxTemplate
 from pathlib import Path
-from pflmake.fs import resolve_template_path
-from pflmake.render import render_document, prepare_output_path
-from pflmake.text import load_paragraphs
-from pflmake.works import scan_works, build_works
-import re
-import sys
+
+from pflmake.answers import resolve_answers
+from pflmake.folder import load_texts, validate_class_dir
+from pflmake.render import portfolio_output_path, render_document
+from pflmake.template import find_placeholders, load_template
+from pflmake.works import build_works, scan_works
 
 
-def ask_template_variables(variables: list[str]) -> dict[str, str]:
-    answers = {}
-    for v in variables:
-        while True:
-            value = input(f"Enter the value for '{v}': ").strip()
-            if value:
-                answers[v] = value
-                break
-    return answers
-
-
-def main() -> None:
+def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         "pflmake",
-        description="Build a portfolio (DOCX) from a Word template and a class folder containing images, intro.txt, conclusion.txt and, optionally, references.txt.",
+        description="Build a portfolio (DOCX) from a Word template and a class folder "
+        "containing images, intro.txt, conclusion.txt and, optionally, references.txt.",
     )
+    
     parser.add_argument("class_directory", type=Path, help="Path to the class folder")
     parser.add_argument(
         "-t",
         "--template",
-        default=None,
         type=Path,
+        default=None,
         help="Path to the portfolio template",
     )
-    args = parser.parse_args()
-
-    class_dir = args.class_directory
-    if not class_dir.is_dir():
-        sys.exit(f"Error: '{class_dir}' is not a directory")
-
-    template = DocxTemplate(resolve_template_path(args.template, class_dir))
-
-    intro = load_paragraphs(class_dir / "intro.txt", required=True)
-    conclusion = load_paragraphs(class_dir / "conclusion.txt", required=True)
-    references = load_paragraphs(class_dir / "references.txt", required=False)
-
-    reserved_context = {
-        "intro": intro,
-        "conclusion": conclusion,
-        "references": references,
-        "works": [],
-    }
-
-    user_context = ask_template_variables(
-        sorted(template.get_undeclared_template_variables(context=reserved_context))
+    parser.add_argument(
+        "-a",
+        "--ask",
+        action="store_true",
+        help="Prompt for every template placeholder "
+        "(default only when config.yaml is missing or incomplete)",
     )
+    
+    return parser.parse_args()
 
-    context = user_context | reserved_context
 
-    works = scan_works(class_dir / "images")
-    context["works"] = build_works(template, works)
+def main() -> None:
+    args = parse_arguments()
 
-    file_name = re.sub(r"[-\s]+", "_", class_dir.name) + "_portfolio.docx"
+    class_dir = validate_class_dir(args.class_directory)
+    template = load_template(args.template, class_dir)
 
-    output_path = prepare_output_path(class_dir, file_name)
+    context = load_texts(class_dir)
+    placeholders = find_placeholders(template)
+    context |= resolve_answers(class_dir, placeholders, ask_all=args.ask)
+
+    context["works"] = build_works(template, scan_works(class_dir / "images"))
+
+    output_path = portfolio_output_path(class_dir)
     render_document(template, context, output_path)
 
     print(f"Document successfully saved at path '{output_path}'")
