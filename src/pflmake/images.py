@@ -2,7 +2,8 @@ from docxtpl import DocxTemplate, InlineImage
 from docx.shared import Mm
 from io import BytesIO
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
+import sys
 
 MAX_WIDTH = 140
 MAX_HEIGHT = 170
@@ -18,18 +19,21 @@ def prepare_inline_images(tpl: DocxTemplate, files: list[Path]) -> list[InlineIm
     images = []
 
     for p in files:
-        with Image.open(p) as img:
-            if img.getexif().get(EXIF_ORIENTATION_TAG, 1) == 1:
-                w, h = img.size
-                source = str(p)
-            else:
-                fmt = img.format
-                upright = ImageOps.exif_transpose(img)
-                w, h = upright.size
-                source = BytesIO()
-                upright.save(source, format=fmt, quality=95)
-                upright.close()
-                source.seek(0)
+        try:
+            with Image.open(p) as img:
+                if img.getexif().get(EXIF_ORIENTATION_TAG, 1) == 1:
+                    w, h = img.size
+                    source = str(p)
+                else:
+                    fmt = img.format
+                    upright = ImageOps.exif_transpose(img)
+                    w, h = upright.size
+                    source = BytesIO()
+                    upright.save(source, format=fmt, quality=95)
+                    upright.close()
+                    source.seek(0)
+        except (UnidentifiedImageError, OSError):
+            sys.exit(f"Error: Unrecognized or corrupted image file '{p}'.")
 
         scale = min(MAX_WIDTH / w, MAX_HEIGHT / h)
         images.append(InlineImage(tpl, source, Mm(w * scale), Mm(h * scale)))
