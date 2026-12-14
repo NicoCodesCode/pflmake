@@ -1,8 +1,10 @@
 from docxtpl import DocxTemplate
 from pathlib import Path
-from pflmake.fs import list_sorted_directory
-from pflmake.images import is_image_file, prepare_inline_images
 import re
+import sys
+
+from pflmake.fs import list_sorted_directory
+from pflmake.images import is_image_file, prepare_inline_images, IMAGE_EXTS
 
 
 def make_title(name: str) -> str:
@@ -11,6 +13,9 @@ def make_title(name: str) -> str:
 
 
 def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
+    if not images_dir.is_dir():
+        sys.exit(f"Error: Missing 'images' folder at '{images_dir}'.")
+
     dir_contents = list_sorted_directory(images_dir)
 
     works = []
@@ -25,6 +30,10 @@ def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
                 works.append((make_title(c.name), images))
         elif is_image_file(c):
             works.append((make_title(c.stem), [c]))
+
+    if not works:
+        print(f"Warning: No images found in '{images_dir}'.")
+        print(f"    Supported formats: {', '.join(IMAGE_EXTS)}")
 
     return works
 
