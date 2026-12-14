@@ -1,7 +1,7 @@
-import sys
 from pathlib import Path
-
 import yaml
+
+from pflmake.errors import PflmakeError
 
 CONFIG_FILE_NAME = "config.yaml"
 
@@ -15,7 +15,7 @@ def load_config(class_dir: Path) -> dict[str, str]:
         try:
             data = yaml.safe_load(file)
         except yaml.YAMLError as error:
-            sys.exit(f"Error: Could not read '{config_file}'.\n{error}")
+            raise PflmakeError(f"Error: Could not read '{config_file}'.") from error
 
     return data if isinstance(data, dict) else {}
 

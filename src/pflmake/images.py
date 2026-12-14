@@ -3,7 +3,8 @@ from docx.shared import Mm
 from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageOps, UnidentifiedImageError
-import sys
+
+from pflmake.errors import PflmakeError
 
 MAX_WIDTH = 140
 MAX_HEIGHT = 170
@@ -32,8 +33,10 @@ def prepare_inline_images(tpl: DocxTemplate, files: list[Path]) -> list[InlineIm
                     upright.save(source, format=fmt, quality=95)
                     upright.close()
                     source.seek(0)
-        except (UnidentifiedImageError, OSError):
-            sys.exit(f"Error: Unrecognized or corrupted image file '{p}'.")
+        except (UnidentifiedImageError, OSError) as error:
+            raise PflmakeError(
+                f"Error: Unrecognized or corrupted image file '{p}'."
+            ) from error
 
         scale = min(MAX_WIDTH / w, MAX_HEIGHT / h)
         images.append(InlineImage(tpl, source, Mm(w * scale), Mm(h * scale)))

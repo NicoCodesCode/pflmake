@@ -1,12 +1,12 @@
-import sys
 from pathlib import Path
 
+from pflmake.errors import PflmakeError
 from pflmake.text import load_paragraphs
 
 
 def validate_class_dir(path: Path) -> Path:
     if not path.is_dir():
-        sys.exit(f"Error: '{path}' is not a directory")
+        raise PflmakeError(f"Error: '{path}' is not a directory")
     return path
 
 

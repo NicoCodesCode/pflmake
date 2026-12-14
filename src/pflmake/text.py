@@ -1,7 +1,7 @@
 from pathlib import Path
 import re
-import sys
 
+from pflmake.errors import PflmakeError
 
 def read_paragraphs(path: Path) -> list[str]:
     content = path.read_text(encoding="utf-8")
@@ -12,7 +12,7 @@ def read_paragraphs(path: Path) -> list[str]:
 def load_paragraphs(file: Path, required: bool) -> list[str]:
     if not file.is_file():
         if required:
-            sys.exit(f"Error: Could not find file '{file}'.")
+            raise PflmakeError(f"Error: Could not find file '{file}'.")
         return []
 
     paragraphs = read_paragraphs(file)

@@ -1,8 +1,8 @@
-import sys
 from pathlib import Path
-
 from docxtpl import DocxTemplate
 from platformdirs import user_config_path
+
+from pflmake.errors import PflmakeError
 
 TEMPLATE_FILE_NAME = "template.docx"
 
@@ -13,9 +13,9 @@ RESERVED_NAMES = ("intro", "conclusion", "references", "works")
 def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
     if explicit is not None:
         if not explicit.is_file():
-            sys.exit(f"Error: Template file not found at '{explicit}'.")
+            raise PflmakeError(f"Error: Template file not found at '{explicit}'.")
         if explicit.suffix.lower() != ".docx":
-            sys.exit(f"Error: '{explicit}' must be a .docx file.")
+            raise PflmakeError(f"Error: '{explicit}' must be a .docx file.")
         return explicit
 
     in_class_dir = class_dir / TEMPLATE_FILE_NAME
@@ -28,7 +28,7 @@ def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
     if default.is_file():
         return default
 
-    sys.exit(
+    raise PflmakeError(
         "Error: No template found. Checked:\n"
         f"  - {in_class_dir}\n"
         f"  - {default}\n"
