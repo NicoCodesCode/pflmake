@@ -226,18 +226,43 @@ uv sync
 uv tool install --editable .
 ```
 
-The editable install makes the `pflmake` command run your working copy.
+The editable install makes the `pflmake` command run your working copy. If
+you change the entry point in `pyproject.toml`, reinstall with `--force`.
+
+### Project layout
 
 ```
 src/pflmake/
-├── cli.py        # arguments and the main flow
-├── folder.py     # validates the class folder, loads the text files from it
-├── template.py   # finds and loads the template, lists its placeholders
-├── answers.py    # asks questions, reuses saved answers
-├── config.py     # reads and writes config.yaml
-├── works.py      # scans the images folder into works
-├── images.py     # image detection, rotation fix and sizing
-├── text.py       # reads paragraphs from text files
-├── render.py     # output path and rendering
-└── fs.py         # small filesystem helpers
+├── cli.py            # arguments and the main flow
+├── config.py         # reads and writes config.yaml
+├── answers.py        # asks questions, reuses saved answers
+├── errors.py         # PflmakeError, raised for any expected failure
+├── inputs/           # reading the class folder
+│   ├── folder.py     # validates the class folder, loads the text files
+│   ├── text.py       # reads paragraphs from text files
+│   ├── works.py      # scans the images folder into works
+│   ├── images.py     # image detection, rotation fix and sizing
+│   └── fs.py         # small filesystem helpers
+└── document/         # the Word side
+    ├── template.py   # finds and loads the template, lists its placeholders
+    └── render.py     # output path and rendering
 ```
+
+### How the pieces fit
+
+`main()` in `cli.py` runs these stages in order:
+
+1. Validate the class folder and find the template.
+2. Load `intro.txt`, `conclusion.txt` and `references.txt`.
+3. Work out which placeholders the template has, and ask for the ones
+   without a saved answer (saving them to `config.yaml`).
+4. Scan the images into works and size them.
+5. Render the template and save the DOCX.
+
+Modules don't exit the program. They raise `PflmakeError` with a message for
+the user, and `main()` is the only place that catches it, prints the message
+and exits with code 1 or 130 for `KeyboardInterrupt`. Any other exception is a bug and shows a traceback.
+
+Imports point one way: `cli.py` imports from the three packages, and every
+package may import from `errors.py`. Avoid imports between packages, so you
+don't get circular imports.
