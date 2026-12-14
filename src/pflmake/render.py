@@ -2,6 +2,7 @@ from docxtpl import DocxTemplate
 from pathlib import Path
 import re
 from typing import Any
+import sys
 
 
 def prepare_output_path(directory: Path, file_name: str) -> Path:
@@ -12,7 +13,11 @@ def prepare_output_path(directory: Path, file_name: str) -> Path:
 
 def render_document(tpl: DocxTemplate, context: dict[str, Any], output: Path) -> None:
     tpl.render(context)
-    tpl.save(output)
+
+    try:
+        tpl.save(output)
+    except PermissionError:
+        sys.exit(f"Error: Could not save '{output}'. Close the file if it is open and run again.")
 
 
 def portfolio_output_path(class_dir: Path) -> Path:
