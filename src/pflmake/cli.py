@@ -4,10 +4,10 @@ import sys
 
 from pflmake.answers import resolve_answers
 from pflmake.errors import PflmakeError
-from pflmake.folder import load_texts, validate_class_dir
-from pflmake.render import portfolio_output_path, render_document
-from pflmake.template import find_placeholders, load_template
-from pflmake.works import build_works, scan_works
+from pflmake.inputs.folder import load_texts, validate_class_dir
+from pflmake.document.render import portfolio_output_path, render_document
+from pflmake.document.template import find_placeholders, load_template
+from pflmake.inputs.works import build_works, scan_works
 
 
 def parse_arguments() -> argparse.Namespace:

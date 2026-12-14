@@ -3,8 +3,8 @@ from pathlib import Path
 import re
 
 from pflmake.errors import PflmakeError
-from pflmake.fs import list_sorted_directory
-from pflmake.images import is_image_file, prepare_inline_images, IMAGE_EXTS
+from pflmake.inputs.fs import list_sorted_directory
+from pflmake.inputs.images import is_image_file, prepare_inline_images, IMAGE_EXTS
 
 
 def make_title(name: str) -> str:

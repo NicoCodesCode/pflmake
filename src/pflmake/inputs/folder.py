@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from pflmake.errors import PflmakeError
-from pflmake.text import load_paragraphs
+from pflmake.inputs.text import load_paragraphs
 
 
 def validate_class_dir(path: Path) -> Path:
