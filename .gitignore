@@ -10,7 +10,7 @@ wheels/
 .venv
 
 # Documents
-*.docx
+./*.docx
 
 # Text files
 *.txt
