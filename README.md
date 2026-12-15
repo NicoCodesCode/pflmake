@@ -8,19 +8,30 @@ and any placeholder you add to it becomes a question the tool asks.
 
 ## How it works
 
-1. Write a template once, with `{{ placeholders }}` for the parts 
-   that change. (see "Your template")
-2. Make a folder with your coursework images and text files. (see "Folder example")
-3. Run `pflmake` on that folder. It asks for the placeholder values it
-   doesn't know yet, and saves your answers in `config.yaml` to remember them.
-4. [docxtpl](https://docxtpl.readthedocs.io/) fills the template and saves a
-   `.docx` in the folder's `output/` directory.
+You don't need to know how to program to use `pflmake`, but you do need a
+Word template, and that's the part that takes a little learning.
+
+1. A **template** is a normal Word document where the parts that change
+   (course name, your pictures, your introduction) are replaced by short
+   placeholders in curly braces, like `{{ course }}`.
+2. For each portfolio, you make a **folder** with your images and a few text
+   files.
+3. You run `pflmake` on that folder. It asks you what to put in the placeholders it doesn't know
+   yet (like the course name), and remembers your answers.
+4. It fills in the template and saves a finished `.docx` in the folder's
+   `output/` directory.
+5. You open the DOCX, update the table of contents if necessary, and export the PDF.
+
+The placeholders in curly braces come from [Jinja2](https://jinja.palletsprojects.com/),
+a templating language that [docxtpl](https://docxtpl.readthedocs.io/) uses
+to fill in Word files. You don't need to learn all of it. This README explains
+the few things you need.
 
 ## Requirements
 
 - [uv](https://docs.astral.sh/uv/)
-- A `.docx` template written for the tool (see "Your template")
-- Any program that can open a DOCX, to finish the document
+- Microsoft Word, or any program that can edit and export a DOCX
+- A template (you can start from the included example)
 
 ## Install
 
@@ -33,6 +44,41 @@ After this, `pflmake` works from any folder. To update later, run
 
 If uv warns that its `bin` folder is not on your PATH, run
 `uv tool update-shell` once and open a new terminal.
+
+## Quick start
+
+The fastest way to see how it works is to use the example template.
+
+**1. Install the tool** (see "Install" above).
+
+**2. Make a class folder** with these files:
+
+```
+my class/              <- you can name it anything you want
+├── template.docx      <- a copy of examples/template-example.docx
+├── intro.txt          <- a few paragraphs, any text
+├── conclusion.txt     <- a few paragraphs, any text
+└── images/
+    ├── 01_First_Work.jpg
+    └── 02_Second_Work.png
+```
+
+**3. Run it:**
+
+```
+pflmake "C:\path\to\my class"
+```
+
+**4. Answer the questions.** The example template asks for a course,
+a professor and a date.
+
+**5. Open the result** in `my class\output\`. Word will probably ask whether
+to update the fields in the document. Click **Yes**, and the table of
+contents fills in by itself (see "Finishing the document"). Then export the
+PDF if you need one.
+
+Once that works, open `template.docx` in Word and change it into your own
+layout (see "Your template" below).
 
 ## Usage
 
@@ -49,7 +95,7 @@ pflmake "C:\uni\physics 2" --ask
 
 Run `pflmake --help` to see this in the terminal.
 
-## Folder example
+## Your portfolio folder
 
 ```
 physics 2/
@@ -123,91 +169,211 @@ Your answers are saved in `config.yaml` inside the class folder:
 
 ## Your template
 
-The template is a normal `.docx` file that you design yourself. It holds
-everything that stays the same in every portfolio (name, university, logo,
-fonts, margins, headers, footers). Type fixed content normally, and type
-changing content as a placeholder in double curly braces.
+A template is a Word document you design yourself. Everything that stays
+the same in every portfolio (your name, university, logo, fonts, headers)
+is typed normally. Everything that changes is written as a `{{ placeholder }}` in curly
+braces and it gets replaced by a value. There are a few other special lines that repeat or hide parts
+of the document. Each step below introduces them when you need them.
 
-A working starting point is in `examples/template-example.docx`. It uses fake
-text ("Your Name", "Your University") and every placeholder described below.
+**The easiest way to start is to copy `examples/template-example.docx` and
+edit it**, instead of building one from scratch.
 
-### Reserved names
 
-These are filled in from the class folder instead of asked:
+### Step 1: the cover
 
-| Name | Filled in from |
-| --- | --- |
-| `intro` | Paragraphs of `intro.txt` |
-| `conclusion` | Paragraphs of `conclusion.txt` |
-| `references` | Paragraphs of `references.txt` (empty if the file is missing) |
-| `works` | One entry per work, with `w.title` and `w.images` |
+Type your fixed text normally, and write a placeholder wherever something changes:
 
-### Repeating parts
+```
+Your University
+Course: {{ course }}
+Professor: {{ professor }}
+Date: {{ date }}
+```
 
-Loop tags go on their own line, and everything between them is repeated:
+A few rules for placeholders:
+
+- You choose the names. Use letters, numbers and underscores, and don't
+  start with a number. No spaces or hyphens (`{{ semester_name }}` works,
+  `{{ semester-name }}` doesn't).
+- A placeholder can sit anywhere in a paragraph, mixed with normal text:
+  `Course: {{ course }}`.
+- For every placeholder, the tool asks what to put in its place the first
+  time you run it, and saves your answer in `config.yaml` inside the class
+  folder. If you add another one later, like `{{ semester }}`, it starts
+  asking for that too, with no changes to the tool.
+
+### Step 2: the introduction and conclusion
+
+The cover has one value per placeholder, but an introduction can have any
+number of paragraphs, so the template can't know how many placeholders to
+include. A **loop** solves that: it repeats part of the template once for
+each item. Read this one as "for each paragraph in the introduction, write
+it":
 
 ```
 {%p for p in intro %}
 {{ p }}
 {%p endfor %}
+```
 
-{%p for w in works %}
-{%p for img in w.images %}
-{{ w.title }}          <- Heading style
-{{ img }}
-{%p endfor %}
-{%p endfor %}
+Each of these three lines goes in its own paragraph. The first and last
+start and end the loop, and they disappear when the tool saves the
+portfolio. The middle one is repeated once for each paragraph in
+`intro.txt`, keeping the formatting you gave it (font, spacing,
+justification). `p` is just a name for "the current paragraph". If you
+rename it, rename it in both places.
 
+Rules for the loop lines (the ones starting with `{%p`):
+
+- Each one must be **alone in its own paragraph**, with no other text.
+  Anything next to it is removed along with it.
+- The `p` in `{%p` means the whole paragraph is repeated or removed, not
+  just a piece of text.
+- Tip: press the **¶** button (Home tab) to show paragraph marks, which
+  makes it easy to see which paragraph each line is in.
+
+The paragraphs come from `intro.txt`. The conclusion works the same way,
+with `conclusion` and `conclusion.txt`:
+
+```
 {%p for p in conclusion %}
 {{ p }}
 {%p endfor %}
+```
 
+Put your heading ("Introduction", "Conclusion") **before** the loop, as
+normal text with a Heading style.
+
+### Step 3: the works (your images)
+
+The same rules as in Step 2 apply to every `{%p ... %}` line below. Each work has a title and one or more images, so there are two loops, one inside the other, and a **condition** `if` that
+only includes its content when something is true:
+
+```
+{%p for w in works %}                 <- starts the loop over works
+{{ w.title }}                         <- the work's title with Heading style
+{%p for img in w.images %}            <- starts the loop over that work's images
+{%p if not loop.first %}              <- "only from the second image on..."
+[a paragraph containing only a page break]
+{%p endif %}
+{{ img }}                             <- the picture itself
+{%p endfor %}                         <- ends the images loop
+{%p endfor %}                         <- ends the works loop
+```
+
+What each part means:
+
+- `w.title` is the title, made from the image's file name or the subfolder's name. `01_Free_Fall.jpg`
+  becomes "Free Fall".
+- `{{ img }}` inserts the picture. Put it alone in a paragraph, which you can
+  center or align however you like.
+- The condition `if not loop.first` means 'from the second image on'. This block adds a page break between the images of the
+  same work, so each image gets its own page. The page break paragraph is
+  made with **Ctrl+Enter** and must contain nothing else. A work with one
+  image never gets the break.
+- Give the `{{ w.title }}` paragraph a **Heading** style (Heading 1, for
+  example). That's what puts each work in the table of contents.
+
+If your layout happens to put the title and image inside a table, put the loop lines
+**outside** the table, in the paragraphs before and after it. The whole
+table then repeats for each image. Page breaks must also stay outside the
+table, because a break inside a cell pushes the whole table to the next page.
+
+### Step 4: the references (optional)
+
+If your folder has a `references.txt` file, a "References" page appears.
+Without it, the whole page disappears, including its heading:
+
+```
 {%p if references %}
-References            <- Heading style
+References                            <- Heading style
 {%p for r in references %}
 {{ r }}
 {%p endfor %}
 {%p endif %}
 ```
 
-This is a sketch: your real layout can wrap these tags however you like, 
-as long as each tag sits in its own paragraph.
+`if` means "only include everything up to `endif` when there are
+references". This is a condition, like the one in Step 3. For APA 7 style, give the `{{ r }}` paragraph a hanging
+indent (Paragraph settings, Special, Hanging).
 
-### Tips
+### Step 5: the table of contents
 
-- **Type each placeholder in one go.** Word sometimes splits text into pieces
-  behind the scenes, and a split placeholder isn't recognized. If one shows
-  up unreplaced in the output, delete it and retype it, or paste it as plain
-  text.
-- **Use a Heading style for work titles** so they appear in the table of
-  contents.
-- **Force each image onto its own page** with a page break between the loops
-  rather than relying on image size. Wide images are short enough for two to
-  share a page.
-- **Keep your template private.** It might contain personal information.
-  Don't commit it to the repository.
+Insert a normal Word table of contents (References tab, Table of
+Contents). It lists everything that uses a Heading style. The tool can't
+fill in the page numbers, so you have to update the table after the
+document is generated. See "Finishing the document" below.
+
+### The names the tool fills in for you
+
+These four names are reserved: the tool fills them from your class folder
+and never asks about them.
+
+| Name | Filled in from |
+| --- | --- |
+| `intro` | The paragraphs of `intro.txt` |
+| `conclusion` | The paragraphs of `conclusion.txt` |
+| `references` | The paragraphs of `references.txt` (empty if the file is missing) |
+| `works` | One entry per work, with `w.title` and `w.images` |
+
+Any other `{{ placeholder }}` you write becomes a question.
+
+Names inside a loop like p, w, img and r only exist inside their loop, so the tool never asks about them.
+
+### Common mistakes
+
+- **A placeholder shows up unchanged in the output (`{{ course }}`):** Word
+  sometimes splits text into hidden pieces after spell-check, autocorrect or
+  a formatting change, and the code stops being recognized. Delete it and
+  type it again in one go, or paste it as plain text (**Ctrl+Shift+V**).
+- **Text next to a loop or condition line `{%p ... %}`:** the whole paragraph is removed,
+  including that text. Keep each one alone in its paragraph.
+- **A missing `endfor` or `endif`:** every `for` and `if` needs its closing
+  line. If you get a long error mentioning a template or an unexpected end,
+  this is the usual cause.
+- **Work titles missing from the table of contents:** the title paragraph
+  needs a Heading style.
+- **Two images on one page:** make sure the page break paragraph is inside
+  the `if not loop.first` block and outside any table.
+- **Keep your template private.** It usually has your name and logo, so
+  don't commit it to a public repository.
 
 ### Where the template is found
 
 The first one that exists is used:
 
 1. The path passed with `--template`. If it doesn't exist, the tool stops
-   instead of falling back.
+   instead of trying the others.
 2. `template.docx` inside the class folder.
 3. `template.docx` in your user config folder. On Windows that is
-   `%APPDATA%\pflmake\`. On Linux it's usually `~/.config/pflmake/`. Put your template there once and you never have to
-   mention it again.
+   `%APPDATA%\pflmake\`, and on Linux it's usually `~/.config/pflmake/`.
+   Put your template there once and you never have to mention it again.
 
 If none is found, the error lists the places it looked.
 
 ## Finishing the document
 
-The tool doesn't update the table of contents, so if your template has one, you need to refresh it yourself. In Word:
+The tool can't calculate page numbers, so the table of contents in a
+generated DOCX has to be updated in Word.
+
+**If Word asks to update the fields when you open the file,** click
+**Yes**. This is expected, and it updates the table of contents for you. The
+prompt appears because `examples/template-example.docx` is set to refresh
+its fields on open, and documents generated from it keep that setting. Word
+words the question as a general warning about fields that may refer to other
+files, but the document only refreshes its own table of contents.
+
+**If Word doesn't ask** (for example, if you built your own template from
+scratch), update the table yourself:
 
 1. Right-click the table of contents and choose **Update Field**, then
    **Update entire table**.
 2. Check the document.
 3. **File → Save As → PDF**, or **Export**.
+
+Always check the table of contents before exporting the PDF. If the page
+numbers look wrong after the first update, update it a second time, since
+the table itself can change the page count.
 
 ## Troubleshooting
 
