@@ -31,6 +31,9 @@ uv tool install git+https://github.com/NicoCodesCode/pflmake
 After this, `pflmake` works from any folder. To update later, run
 `uv tool upgrade pflmake`.
 
+If uv warns that its `bin` folder is not on your PATH, run
+`uv tool update-shell` once and open a new terminal.
+
 ## Usage
 
 ```
@@ -125,6 +128,9 @@ everything that stays the same in every portfolio (name, university, logo,
 fonts, margins, headers, footers). Type fixed content normally, and type
 changing content as a placeholder in double curly braces.
 
+A working starting point is in `examples/template-example.docx`. It uses fake
+text ("Your Name", "Your University") and every placeholder described below.
+
 ### Reserved names
 
 These are filled in from the class folder instead of asked:
@@ -209,13 +215,25 @@ The tool doesn't update the table of contents, so if your template has one, you 
   it. Retype it (see Tips).
 - **A work is missing:** check the extension is supported and the file is
   directly inside `images/` or one of its subfolders.
+- **"No images found" warning:** `images/` has no `.jpg`, `.jpeg` or `.png`
+  files. The document is still built, without any works.
+- **"Missing 'images' folder":** the class folder needs an `images/` folder.
+  Check the path you passed.
+- **"Could not find file":** `intro.txt` or `conclusion.txt` is missing from
+  the class folder.
+- **"No template found":** the error lists every place it looked. Pass one
+  with `--template` or put it in one of those places.
+- **An image is reported as unrecognized or corrupted:** the file isn't a
+  valid image. Replace it or remove it, then run again.
 - **The table of contents is empty:** the work titles need a Heading style
-  in the template.
-- **The tool stops with "Could not find file":** `intro.txt` or
-  `conclusion.txt` is missing from the class folder.
+  in the template, and the table has to be updated in Word.
 - **A portrait photo comes out sideways:** it should be fixed automatically.
   If it isn't, open an issue with the file's details.
 - **Saving fails:** close the output DOCX in Word and run again.
+- **Accents look wrong in a redirected file (`> out.txt`):** the tool writes
+  UTF-8, but PowerShell 5.1 re-encodes redirected output. Use `cmd.exe` or
+  PowerShell 7, or run
+  `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` first.
 
 ## Development
 
@@ -226,17 +244,20 @@ uv sync
 uv tool install --editable .
 ```
 
-The editable install makes the `pflmake` command run your working copy. If
-you change the entry point in `pyproject.toml`, reinstall with `--force`.
+The editable install makes the `pflmake` command run your working copy, so
+code changes apply immediately. After adding or removing a dependency, or
+changing the entry point in `pyproject.toml`, reinstall with
+`uv tool install --editable . --force`.
 
 ### Project layout
 
 ```
 src/pflmake/
 ├── cli.py            # arguments and the main flow
-├── config.py         # reads and writes config.yaml
-├── answers.py        # asks questions, reuses saved answers
 ├── errors.py         # PflmakeError, raised for any expected failure
+├── console.py        # colored messages (the only place that prints)
+├── answers.py        # asks questions, reuses saved answers
+├── config.py         # reads and writes config.yaml
 ├── inputs/           # reading the class folder
 │   ├── folder.py     # validates the class folder, loads the text files
 │   ├── text.py       # reads paragraphs from text files
@@ -246,6 +267,8 @@ src/pflmake/
 └── document/         # the Word side
     ├── template.py   # finds and loads the template, lists its placeholders
     └── render.py     # output path and rendering
+examples/
+└── template-example.docx
 ```
 
 ### How the pieces fit
@@ -261,8 +284,12 @@ src/pflmake/
 
 Modules don't exit the program. They raise `PflmakeError` with a message for
 the user, and `main()` is the only place that catches it, prints the message
-and exits with code 1 or 130 for `KeyboardInterrupt`. Any other exception is a bug and shows a traceback.
+and exits with code 1. Any other exception is a bug and shows a traceback.
 
-Imports point one way: `cli.py` imports from the three packages, and every
-package may import from `errors.py`. Avoid imports between packages, so you
-don't get circular imports.
+Messages for the user go through `console.py` (`error`, `warn`, `info` and
+`success`), never through `print` directly. The `input()` prompts are the
+only exception.
+
+Imports point one way: `cli.py` imports from everything else, and any module
+may import from `errors.py` and `console.py`. Avoid imports between the
+`inputs` and `document` packages, so you don't get circular imports.
