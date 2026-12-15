@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "colorama>=0.4.6",
     "docxtpl>=0.20.2",
     "pillow>=13.0.0",
     "platformdirs>=4.14.10",
