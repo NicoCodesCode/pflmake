@@ -29,7 +29,7 @@ def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
         return default
 
     raise PflmakeError(
-        f"No template found. Pass a .docx path with --template.\nChecked:\n    - {in_class_dir}\n    - {default}"
+        f"No template found. Pass a .docx path with --template.\nChecked:\n- {in_class_dir}\n- {default}"
     )
 
 

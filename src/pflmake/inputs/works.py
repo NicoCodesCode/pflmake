@@ -34,7 +34,7 @@ def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
 
     if not works:
         console.warn(
-            f"No images found in '{images_dir}'.\n    Supported formats: {', '.join(IMAGE_EXTS)}",
+            f"No images found in '{images_dir}'.\nSupported formats: {', '.join(IMAGE_EXTS)}",
         )
 
     return works

@@ -33,7 +33,7 @@ def print_reused(answers: Answers, saved: Answers) -> None:
     
     console.info("Using saved values:")
     for name in reused:
-        console.info(f"    - {name}: {answers[name]}")
+        console.info(f"- {name}: {answers[name]}")
 
 
 def resolve_answers(
