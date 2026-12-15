@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 
 from pflmake.answers import resolve_answers
+import pflmake.console as console
 from pflmake.errors import PflmakeError
 from pflmake.inputs.folder import load_texts, validate_class_dir
 from pflmake.document.render import portfolio_output_path, render_document
@@ -52,9 +53,9 @@ def main() -> None:
         output_path = portfolio_output_path(class_dir)
         render_document(template, context, output_path)
     except PflmakeError as error:
-        print(error, file=sys.stderr)
+        console.error(str(error))
         sys.exit(1)
     except KeyboardInterrupt:
         sys.exit(130)
 
-    print(f"Document successfully saved at path '{output_path}'")
+    console.success(f"Document successfully saved at path '{output_path}'")

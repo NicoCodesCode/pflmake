@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from pflmake.config import load_config, write_config
+import pflmake.console as console
 
 Answers = dict[str, str]
 
@@ -26,11 +27,13 @@ def collect_answers(placeholders: list[str], saved: Answers, ask_all: bool) -> A
 
 def print_reused(answers: Answers, saved: Answers) -> None:
     reused = [name for name in answers if saved.get(name) == answers[name]]
+    
     if not reused:
         return
-    print("Using saved values:")
+    
+    console.info("Using saved values:")
     for name in reused:
-        print(f"    - {name}: {answers[name]}")
+        console.info(f"    - {name}: {answers[name]}")
 
 
 def resolve_answers(

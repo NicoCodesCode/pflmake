@@ -2,6 +2,7 @@ from docxtpl import DocxTemplate
 from pathlib import Path
 import re
 
+import pflmake.console as console
 from pflmake.errors import PflmakeError
 from pflmake.inputs.fs import list_sorted_directory
 from pflmake.inputs.images import is_image_file, prepare_inline_images, IMAGE_EXTS
@@ -14,7 +15,7 @@ def make_title(name: str) -> str:
 
 def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
     if not images_dir.is_dir():
-        raise PflmakeError(f"Error: Missing 'images' folder at '{images_dir}'.")
+        raise PflmakeError(f"Missing 'images' folder at '{images_dir}'.")
 
     dir_contents = list_sorted_directory(images_dir)
 
@@ -23,8 +24,8 @@ def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
         if c.is_dir():
             images = [p for p in list_sorted_directory(c) if is_image_file(p)]
             if not images:
-                print(
-                    f"Warning: '{c}' directory did not contain any images and was skipped"
+                console.warn(
+                    f"'{c}' directory did not contain any images and was skipped"
                 )
             else:
                 works.append((make_title(c.name), images))
@@ -32,8 +33,9 @@ def scan_works(images_dir: Path) -> list[tuple[str, list[Path]]]:
             works.append((make_title(c.stem), [c]))
 
     if not works:
-        print(f"Warning: No images found in '{images_dir}'.")
-        print(f"    Supported formats: {', '.join(IMAGE_EXTS)}")
+        console.warn(
+            f"No images found in '{images_dir}'.\n    Supported formats: {', '.join(IMAGE_EXTS)}",
+        )
 
     return works
 

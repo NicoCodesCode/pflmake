@@ -6,7 +6,7 @@ from pflmake.inputs.text import load_paragraphs
 
 def validate_class_dir(path: Path) -> Path:
     if not path.is_dir():
-        raise PflmakeError(f"Error: '{path}' is not a directory")
+        raise PflmakeError(f"'{path}' is not a directory")
     return path
 
 

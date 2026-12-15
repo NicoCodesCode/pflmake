@@ -35,7 +35,7 @@ def prepare_inline_images(tpl: DocxTemplate, files: list[Path]) -> list[InlineIm
                     source.seek(0)
         except (UnidentifiedImageError, OSError) as error:
             raise PflmakeError(
-                f"Error: Unrecognized or corrupted image file '{p}'."
+                f"Unrecognized or corrupted image file '{p}'."
             ) from error
 
         scale = min(MAX_WIDTH / w, MAX_HEIGHT / h)

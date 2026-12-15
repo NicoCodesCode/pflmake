@@ -13,9 +13,9 @@ RESERVED_NAMES = ("intro", "conclusion", "references", "works")
 def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
     if explicit is not None:
         if not explicit.is_file():
-            raise PflmakeError(f"Error: Template file not found at '{explicit}'.")
+            raise PflmakeError(f"Template file not found at '{explicit}'.")
         if explicit.suffix.lower() != ".docx":
-            raise PflmakeError(f"Error: '{explicit}' must be a .docx file.")
+            raise PflmakeError(f"'{explicit}' must be a .docx file.")
         return explicit
 
     in_class_dir = class_dir / TEMPLATE_FILE_NAME
@@ -29,10 +29,7 @@ def resolve_template_path(explicit: Path | None, class_dir: Path) -> Path:
         return default
 
     raise PflmakeError(
-        "Error: No template found. Checked:\n"
-        f"  - {in_class_dir}\n"
-        f"  - {default}\n"
-        "Pass a .docx path with --template."
+        f"No template found. Pass a .docx path with --template.\nChecked:\n    - {in_class_dir}\n    - {default}"
     )
 
 

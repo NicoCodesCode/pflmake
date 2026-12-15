@@ -19,7 +19,7 @@ def render_document(tpl: DocxTemplate, context: dict[str, Any], output: Path) ->
         tpl.save(output)
     except PermissionError as error:
         raise PflmakeError(
-            f"Error: Could not save '{output}'. Close the file if it is open and run again."
+            f"Could not save '{output}'. Close the file if it is open and run again."
         ) from error
 
 

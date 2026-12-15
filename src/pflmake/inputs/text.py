@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 
+import pflmake.console as console
 from pflmake.errors import PflmakeError
 
 def read_paragraphs(path: Path) -> list[str]:
@@ -12,12 +13,12 @@ def read_paragraphs(path: Path) -> list[str]:
 def load_paragraphs(file: Path, required: bool) -> list[str]:
     if not file.is_file():
         if required:
-            raise PflmakeError(f"Error: Could not find file '{file}'.")
+            raise PflmakeError(f"Could not find file '{file}'.")
         return []
 
     paragraphs = read_paragraphs(file)
 
     if required and not paragraphs:
-        print(f"Warning: File '{file}' is empty.")
+        console.warn(f"File '{file}' is empty.")
 
     return paragraphs
