@@ -1,5 +1,7 @@
 from pathlib import Path
+
 from docxtpl import DocxTemplate
+from jinja2 import TemplateSyntaxError
 from platformdirs import user_config_path
 
 from pflmake.errors import PflmakeError
@@ -37,7 +39,20 @@ def load_template(explicit: Path | None, class_dir: Path) -> DocxTemplate:
     return DocxTemplate(resolve_template_path(explicit, class_dir))
 
 
+def build_template_syntax_error(exception_message: str) -> PflmakeError:
+    return PflmakeError(
+        f"The template has a mistake: {exception_message}\n"
+        "Check that:\n"
+        "- every 'for' and 'if' has exactly one closing 'endfor' or 'endif', with no extra ones\n"
+        "- each of those lines sits alone in its own paragraph\n"
+        "- every placeholder has both '{{' and '}}'"
+    )
+
+
 def find_placeholders(template: DocxTemplate) -> list[str]:
     """Names the template uses that must be answered by the user."""
     reserved = dict.fromkeys(RESERVED_NAMES)
-    return sorted(template.get_undeclared_template_variables(context=reserved))
+    try:
+        return sorted(template.get_undeclared_template_variables(context=reserved))
+    except TemplateSyntaxError as error:
+        raise build_template_syntax_error(error.message) from error

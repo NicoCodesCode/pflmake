@@ -1,9 +1,12 @@
-from docxtpl import DocxTemplate
 from pathlib import Path
 import re
 from typing import Any
 
+from docxtpl import DocxTemplate
+from jinja2 import TemplateSyntaxError
+
 from pflmake.errors import PflmakeError
+from pflmake.document.template import build_template_syntax_error
 
 
 def prepare_output_path(directory: Path, file_name: str) -> Path:
@@ -13,14 +16,15 @@ def prepare_output_path(directory: Path, file_name: str) -> Path:
 
 
 def render_document(tpl: DocxTemplate, context: dict[str, Any], output: Path) -> None:
-    tpl.render(context)
-
     try:
+        tpl.render(context)
         tpl.save(output)
     except PermissionError as error:
         raise PflmakeError(
             f"Could not save '{output}'. Close the file if it is open and run again."
         ) from error
+    except TemplateSyntaxError as error:
+        raise build_template_syntax_error(error.message) from error
 
 
 def portfolio_output_path(class_dir: Path) -> Path:
