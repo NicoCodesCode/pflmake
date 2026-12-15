@@ -1,10 +1,17 @@
+import io
 import os
-from typing import TextIO
 import sys
+from typing import TextIO
 
 from colorama import just_fix_windows_console, Fore, Style
 
 just_fix_windows_console()
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8")
 
 
 def supports_color(stream: TextIO) -> bool:
