@@ -36,7 +36,7 @@ the few things you need.
 ## Install
 
 ```
-uv tool install git+https://github.com/NicoCodesCode/pflmake
+uv tool install pflmake
 ```
 
 After this, `pflmake` works from any folder. To update later, run
@@ -175,7 +175,7 @@ is typed normally. Everything that changes is written as a `{{ placeholder }}` i
 braces and it gets replaced by a value. There are a few other special lines that repeat or hide parts
 of the document. Each step below introduces them when you need them.
 
-**The easiest way to start is to copy `examples/template-example.docx` and
+**The easiest way to start is to copy [template-example.docx](https://github.com/NicoCodesCode/pflmake/blob/main/examples/template-example.docx) and
 edit it**, instead of building one from scratch.
 
 
@@ -335,7 +335,7 @@ so the tool never asks about them.
 
   The message doesn't give a line number, because the position Jinja reports
   doesn't match anything you can see in Word. Use the ¶ button to check each
-  line, and compare with `examples/template-example.docx`.
+  line, and compare with [template-example.docx](https://github.com/NicoCodesCode/pflmake/blob/main/examples/template-example.docx).
 - **Text next to a loop or condition line disappears:** the whole paragraph
   is removed, including that text, and the tool doesn't report an error.
   Keep each of those lines alone in its paragraph.
@@ -371,7 +371,7 @@ generated DOCX has to be updated in Word.
 
 **If Word asks to update the fields when you open the file,** click
 **Yes**. This is expected, and it updates the table of contents for you. The
-prompt appears because `examples/template-example.docx` is set to refresh
+prompt appears because [template-example.docx](https://github.com/NicoCodesCode/pflmake/blob/main/examples/template-example.docx) is set to refresh
 its fields on open, and documents generated from it keep that setting. Word
 words the question as a general warning about fields that may refer to other
 files, but the document only refreshes its own table of contents.
