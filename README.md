@@ -246,8 +246,9 @@ normal text with a Heading style.
 
 ### Step 3: the works (your images)
 
-The same rules as in Step 2 apply to every `{%p ... %}` line below. Each work has a title and one or more images, so there are two loops, one inside the other, and a **condition** `if` that
-only includes its content when something is true:
+The same rules as in Step 2 apply to every `{%p ... %}` line below. 
+Each work has a title and one or more images, so there are two loops, 
+one inside the other, and a **condition** `if` that only includes its content when something is true:
 
 ```
 {%p for w in works %}                 <- starts the loop over works
@@ -267,8 +268,9 @@ What each part means:
   becomes "Free Fall".
 - `{{ img }}` inserts the picture. Put it alone in a paragraph, which you can
   center or align however you like.
-- The condition `if not loop.first` means 'from the second image on'. This block adds a page break between the images of the
-  same work, so each image gets its own page. The page break paragraph is
+- The condition `if not loop.first` means 'from the second image on'. 
+  This block adds a page break between the images of the same work, 
+  so each image gets its own page. The page break paragraph is
   made with **Ctrl+Enter** and must contain nothing else. A work with one
   image never gets the break.
 - Give the `{{ w.title }}` paragraph a **Heading** style (Heading 1, for
@@ -294,8 +296,8 @@ References                            <- Heading style
 ```
 
 `if` means "only include everything up to `endif` when there are
-references". This is a condition, like the one in Step 3. For APA 7 style, give the `{{ r }}` paragraph a hanging
-indent (Paragraph settings, Special, Hanging).
+references". This is a condition, like the one in Step 3. For APA 7 style, 
+give the `{{ r }}` paragraph a hanging indent (Paragraph settings, Special, Hanging).
 
 ### Step 5: the table of contents
 
@@ -318,23 +320,34 @@ and never asks about them.
 
 Any other `{{ placeholder }}` you write becomes a question.
 
-Names inside a loop like p, w, img and r only exist inside their loop, so the tool never asks about them.
+Names inside a loop like p, w, img and r only exist inside their loop, 
+so the tool never asks about them.
 
 ### Common mistakes
 
-- **A placeholder shows up unchanged in the output (`{{ course }}`):** Word
-  sometimes splits text into hidden pieces after spell-check, autocorrect or
-  a formatting change, and the code stops being recognized. Delete it and
-  type it again in one go, or paste it as plain text (**Ctrl+Shift+V**).
-- **Text next to a loop or condition line `{%p ... %}`:** the whole paragraph is removed,
-  including that text. Keep each one alone in its paragraph.
-- **A missing `endfor` or `endif`:** every `for` and `if` needs its closing
-  line. If you get a long error mentioning a template or an unexpected end,
-  this is the usual cause.
+- **The tool stops with "The template has a mistake":** a loop or condition
+  is not closed properly, or a placeholder is malformed. The message includes
+  the reason, followed by a checklist. Check that:
+  - Every `for` has exactly one `endfor`, and every `if` has exactly one
+    `endif`. A missing or an extra one causes this error.
+  - Each of those lines sits alone in its own paragraph.
+  - Every placeholder has both `{{` and `}}`.
+
+  The message doesn't give a line number, because the position Jinja reports
+  doesn't match anything you can see in Word. Use the ¶ button to check each
+  line, and compare with `examples/template-example.docx`.
+- **Text next to a loop or condition line disappears:** the whole paragraph
+  is removed, including that text, and the tool doesn't report an error.
+  Keep each of those lines alone in its paragraph.
+- **A placeholder shows up unchanged in the output (`{{ course }}`):** this
+  is rare, but Word can split text into hidden pieces after spell-check,
+  autocorrect or a formatting change, and then the placeholder isn't
+  recognized. Delete it and type it again in one go, or paste it as plain
+  text (**Ctrl+Shift+V**).
 - **Work titles missing from the table of contents:** the title paragraph
-  needs a Heading style.
+  needs a Heading style, and the table has to be updated in Word.
 - **Two images on one page:** make sure the page break paragraph is inside
-  the `if not loop.first` block and outside any table.
+  the `if not loop.first` condition and outside any table.
 - **Keep your template private.** It usually has your name and logo, so
   don't commit it to a public repository.
 
@@ -378,7 +391,7 @@ the table itself can change the page count.
 ## Troubleshooting
 
 - **A placeholder shows up as `{{ something }}` in the output:** Word split
-  it. Retype it (see Tips).
+  it. Retype it.
 - **A work is missing:** check the extension is supported and the file is
   directly inside `images/` or one of its subfolders.
 - **"No images found" warning:** `images/` has no `.jpg`, `.jpeg` or `.png`
@@ -400,6 +413,8 @@ the table itself can change the page count.
   UTF-8, but PowerShell 5.1 re-encodes redirected output. Use `cmd.exe` or
   PowerShell 7, or run
   `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` first.
+- **"The template has a mistake":** see "Common mistakes" in the template
+  guide. It's almost always a missing or extra `endfor` or `endif`.
 
 ## Development
 
