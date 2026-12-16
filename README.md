@@ -45,6 +45,19 @@ After this, `pflmake` works from any folder. To update later, run
 If uv warns that its `bin` folder is not on your PATH, run
 `uv tool update-shell` once and open a new terminal.
 
+To try it without installing, run it once with `uvx`:
+
+```
+uvx pflmake "C:\uni\physics 2"
+```
+
+To get the latest unreleased code instead of the published version, install
+from GitHub:
+
+```
+uv tool install git+https://github.com/NicoCodesCode/pflmake
+```
+
 ## Quick start
 
 The fastest way to see how it works is to use the example template.
@@ -429,6 +442,11 @@ The editable install makes the `pflmake` command run your working copy, so
 code changes apply immediately. After adding or removing a dependency, or
 changing the entry point in `pyproject.toml`, reinstall with
 `uv tool install --editable . --force`.
+
+The editable install and the one from PyPI share the same command name, so
+installing one replaces the other. To switch back to the published version,
+run `uv tool install pflmake --force`. To return to development mode, run
+`uv tool install --editable . --force` again from the project folder.
 
 ### Project layout
 
